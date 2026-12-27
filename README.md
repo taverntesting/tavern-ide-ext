@@ -8,7 +8,7 @@ Editor support for [Tavern](https://github.com/taverntesting/tavern) tests in Py
 
 ## Install in PyCharm
 
-1. Download `tavern.zip` from the [latest release](https://github.com/taverntesting/tavern-pycharm/releases/latest). Do not unzip it.
+1. Download `tavern.zip` from the [latest release](https://github.com/taverntesting/tavern-ide-ext/releases/latest). Do not unzip it.
 2. In PyCharm, open **Settings > Plugins** and choose **Install Plugin from Disk** from the gear menu.
 3. Select `tavern.zip`, and restart PyCharm if it asks.
 
@@ -16,7 +16,7 @@ PyCharm does not update a plugin installed this way. To update, repeat these ste
 
 ## Install in VS Code
 
-1. Download `tavern.vsix` from the [latest release](https://github.com/taverntesting/tavern-pycharm/releases/latest).
+1. Download `tavern.vsix` from the [latest release](https://github.com/taverntesting/tavern-ide-ext/releases/latest).
 2. In the Extensions view, choose **Install from VSIX** from the `...` menu, and select the file. This also installs the Python and YAML extensions if they are missing.
 3. To run tests, choose **Python: Configure Tests** from the Command Palette and select pytest. Tavern must be installed in the selected interpreter.
 

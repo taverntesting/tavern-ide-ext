@@ -9,7 +9,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/taverntesting/tavern-pycharm.git"
+    "url": "https://github.com/taverntesting/tavern-ide-ext.git"
   },
   "engines": {
     "vscode": "^1.91.0"
@@ -58,6 +58,7 @@
     "configurationDefaults": {
       "python.testing.autoTestDiscoverOnSavePattern": "**/*.{py,tavern.yaml,tavern.yml}",
       "yaml.customTags": [
+        "!include",
         "!include_raw",
         "!uuid",
         "!anything",

@@ -4,11 +4,12 @@
   "patterns": [
     {
       "name": "meta.tavern.script.yaml",
-      "begin": "^(\\s*)(if|retry_until|fail_if)\\s*(:)\\s*([|>][-+0-9]*)\\s*$",
+      "begin": "^(\\s*)(if|retry_until|fail_if)\\s*(:)\\s*([|>][-+0-9]*)(?:\\s+(#.*))?\\s*$",
       "beginCaptures": {
         "2": { "name": "entity.name.tag.yaml" },
         "3": { "name": "punctuation.separator.key-value.mapping.yaml" },
-        "4": { "name": "keyword.control.flow.block-scalar.yaml" }
+        "4": { "name": "keyword.control.flow.block-scalar.yaml" },
+        "5": { "name": "comment.line.number-sign.yaml" }
       },
       "while": "^(?=\\1\\s+\\S|\\s*$)",
       "contentName": "meta.embedded.block.python",
@@ -16,19 +17,20 @@
     },
     {
       "name": "meta.tavern.script.yaml",
-      "begin": "^(\\s*)(-) (if|retry_until|fail_if)\\s*(:)\\s*([|>][-+0-9]*)\\s*$",
+      "begin": "^(\\s*)(-) (if|retry_until|fail_if)\\s*(:)\\s*([|>][-+0-9]*)(?:\\s+(#.*))?\\s*$",
       "beginCaptures": {
         "2": { "name": "punctuation.definition.block.sequence.item.yaml" },
         "3": { "name": "entity.name.tag.yaml" },
         "4": { "name": "punctuation.separator.key-value.mapping.yaml" },
-        "5": { "name": "keyword.control.flow.block-scalar.yaml" }
+        "5": { "name": "keyword.control.flow.block-scalar.yaml" },
+        "6": { "name": "comment.line.number-sign.yaml" }
       },
       "while": "^(?=\\1 {3,}\\S|\\s*$)",
       "contentName": "meta.embedded.block.python",
       "patterns": [{ "include": "source.python" }]
     },
     {
-      "match": "^\\s*(?:(-)\\s+)?(if|retry_until|fail_if)\\s*(:)\\s+(?:(\")(.*)(\")|(')(.*)(')|([^\\s|>!&*'\"].*))\\s*$",
+      "match": "^\\s*(?:(-)\\s+)?(if|retry_until|fail_if)\\s*(:)\\s+(?:(\")((?:[^\"\\\\]|\\\\.)*)(\")|(')((?:[^']|'')*)(')|([^\\s|>!&*'\"#].*?))(?:\\s+(#.*))?\\s*$",
       "captures": {
         "1": { "name": "punctuation.definition.block.sequence.item.yaml" },
         "2": { "name": "entity.name.tag.yaml" },
@@ -39,7 +41,8 @@
         "7": { "name": "string.quoted.single.yaml" },
         "8": { "name": "meta.embedded.inline.python", "patterns": [{ "include": "source.python" }] },
         "9": { "name": "string.quoted.single.yaml" },
-        "10": { "name": "meta.embedded.inline.python", "patterns": [{ "include": "source.python" }] }
+        "10": { "name": "meta.embedded.inline.python", "patterns": [{ "include": "source.python" }] },
+        "11": { "name": "comment.line.number-sign.yaml" }
       }
     },
     {

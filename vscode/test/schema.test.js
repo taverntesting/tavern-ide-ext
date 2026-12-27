@@ -72,6 +72,12 @@ for (const response of [
   });
 }
 
+for (const key of ['delay_before: !float "-0.5"', 'max_retries: !int "2"', 'only: !bool "true"']) {
+  test(`accepts ${key}`, async () => {
+    assert.deepEqual(await problems(stage("status_code: 200", `    ${key}\n`)), []);
+  });
+}
+
 test("accepts Starlark scripts", async () => {
   assert.deepEqual(await problems(stage("status_code: 200", "    if: '{x} > 2'\n")), []);
   assert.deepEqual(await problems(stage("status_code: 200", "    if: !include check.star\n")), []);
@@ -94,7 +100,9 @@ stages:
 });
 
 test("reports only the mistake", async () => {
-  assert.deepEqual(await problems(stage("status_code: abc")), ["abc"]);
+  for (const value of ["abc", "foo.bar", "1.2.3", "."]) {
+    assert.deepEqual(await problems(stage(`status_code: ${value}`)), [value]);
+  }
   assert.deepEqual(await problems(stage("status_cod: 200")), ["status_cod"]);
 });
 
@@ -109,4 +117,12 @@ test("completes the keys of a stage", async () => {
   const { items } = await service.doComplete(document(text), { line: 3, character: 6 }, false);
   const labels = items.map((item) => item.label);
   for (const key of ["request", "response", "retry_until"]) assert.ok(labels.includes(key), key);
+});
+
+// The server accepts "!include" without being told about it, but only completes the tags in the list
+test("completes tags", async () => {
+  const text = "test_name: x\nstages:\n  - name: y\n    request: !";
+  const { items } = await service.doComplete(document(text), { line: 3, character: 14 }, false);
+  const labels = items.map((item) => item.label);
+  for (const tag of ["!include", "!anyint"]) assert.ok(labels.includes(tag), tag);
 });

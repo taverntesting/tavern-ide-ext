@@ -75,6 +75,20 @@ for (const text of ["plain_name", "AFTER_URL", "AFTER_BLOCK", "AFTER_DASH_BLOCK"
   test(`leaves ${text} as YAML`, () => assert.doesNotMatch(scopesOf(TEST, text), /python/));
 }
 
+for (const [name, text] of Object.entries({
+  "a double-quoted script": `stages:\n  - if: "SCRIPT > 2"  # NOTE "x"\n`,
+  "a single-quoted script": `stages:\n  - if: 'SCRIPT > 2'  # NOTE 'x'\n`,
+  "a plain script": "stages:\n  - if: SCRIPT > 2  # NOTE\n",
+  "a block": "stages:\n  - name: x\n    if: |  # NOTE\n      SCRIPT > 2\n",
+  "a block after a dash": "stages:\n  - if: |  # NOTE\n      SCRIPT > 2\n",
+  "control_flow": "control_flow: |  # NOTE\n  SCRIPT()\n",
+})) {
+  test(`allows a comment after ${name}`, () => {
+    assert.match(scopesOf(text, "SCRIPT"), /meta\.embedded.*python/);
+    assert.match(scopesOf(text, "NOTE"), /comment\.line\.number-sign\.yaml/);
+  });
+}
+
 test("keeps the YAML colours of keys and strings", () => {
   assert.match(scopesOf(TEST, "method"), /entity\.name\.tag/);
   assert.match(scopesOf(TEST, "/users/"), /string\.quoted\.double/);
