@@ -24,6 +24,16 @@ VS Code does not update an extension installed this way either.
 
 If you set `yaml.customTags` yourself, your list replaces the one from this extension, and tags such as `!anyint` show as errors. Add the Tavern tags you use to your list.
 
+## Verify a download
+
+Releases after 0.2.0 are signed. To check that a file was built by GitHub Actions in this repository, use the [GitHub CLI](https://cli.github.com):
+
+```shell
+gh attestation verify tavern.zip --repo taverntesting/tavern-ide-ext
+```
+
+The release page also shows the SHA-256 of each file.
+
 ## Supported Tavern version
 
 The plugins bundle Tavern's schemas, currently from Tavern 4.0.3. They do not read the version installed in your project. A key added in a newer Tavern shows as an error until the plugin is updated, even though the test runs.

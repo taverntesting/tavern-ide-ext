@@ -32,7 +32,7 @@ The `release` workflow then runs the tests, builds the plugins and attaches `tav
 
 ## After the release
 
-Download both files from the release and install them. Check that **Settings > Plugins** in PyCharm and the Extensions view in VS Code show the new version.
+Download both files from the release, [verify them](README.md#verify-a-download) and install them. Check that **Settings > Plugins** in PyCharm and the Extensions view in VS Code show the new version.
 
 ## If something goes wrong
 
