@@ -21,6 +21,21 @@
     "ms-python.python",
     "redhat.vscode-yaml"
   ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "workspaceContains:**/*.tavern.yaml",
+    "workspaceContains:**/*.tavern.yml"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Runs Python only in a trusted workspace, to check Starlark scripts and to find installed modules."
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Checks Starlark scripts and goes to functions only for files on disk."
+    }
+  },
   "contributes": {
     "yamlValidation": [
       {
@@ -85,11 +100,17 @@
     }
   },
   "devDependencies": {
+    "@types/node": "^22.20.0",
+    "@types/vscode": "1.91.0",
+    "@vscode/python-extension": "1.0.6",
     "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
     "tm-grammars": "1.32.22",
+    "typescript": "7.1.2",
     "vscode-languageserver-textdocument": "^1.0.12",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.4.1",
+    "yaml": "^2.8.3",
     "yaml-language-server": "2.0.0"
   }
 }

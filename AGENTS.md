@@ -23,7 +23,7 @@ See CONTRIBUTING.md for refreshing the schemas, adding a backend and updating th
 
 `core/` holds all the Kotlin and `plugin.xml`. `backends/<name>/` holds a backend's schema and an XML file that registers it, which core's `plugin.xml` pulls in with `xi:include`. `//:plugin` merges them into one jar. Other people's plugins can register a schema through the same extension point, `io.github.taverntesting.tavern.backend`.
 
-**VS Code (`vscode/`).** Has no code of its own: `package.json` configures the Red Hat YAML and Microsoft Python extensions. The Python extension finds and runs the tests, because its pytest collector accepts any `pytest.Item`. The build runs `buildTavernSchema` on the JVM to write the schema. It passes a different pattern for tagged values, because VS Code's YAML server removes the tag. The grammars cannot filter by file name, so they only match inside top-level `stages`, `finally` and `control_flow`.
+**VS Code (`vscode/`).** `package.json` configures the Red Hat YAML and Microsoft Python extensions, which do most of the work. The Python extension finds and runs the tests, because its pytest collector accepts any `pytest.Item`. `src/` only has the Starlark checks and going to `$ext` functions. It starts in workspaces with Tavern files rather than for any YAML file, because VS Code would start the Python extension too. The build runs `buildTavernSchema` on the JVM to write the schema. It passes a different pattern for tagged values, because VS Code's YAML server removes the tag. The grammars cannot filter by file name, so they only match inside top-level `stages`, `finally` and `control_flow`.
 
 **Schema (`BuildTavernSchema.kt`).** The JSON files are unedited copies of Tavern's schemas. `buildTavernSchema` merges them when the plugin runs, then changes them to match how Tavern really validates: `oneOf` becomes `anyOf`, every non-string type also accepts `^!` strings (the IDE sees `!anyint` as a string), and keys of backends without a module are allowed. `stages` items use `if`/`then`/`else` on `type: ref`, because otherwise one typo also marks every valid key in the stage.
 
@@ -31,9 +31,9 @@ See CONTRIBUTING.md for refreshing the schemas, adding a backend and updating th
 
 **Going to source (`TavernConsoleFilter.kt`).** Clicking a test in the results tree already works without plugin code. The filter only links lines in the output text. Tavern's `Source test stage (line N)` does not name its file and counts from 0, so the filter remembers the file from the line that PyCharm prints above it.
 
-**`$ext` (`TavernReferences.kt`).** Resolves through source roots and installed packages, then the folders that pytest adds to `sys.path` for each `conftest.py`. `TAVERN_INCLUDE` does not affect Python imports, so it is not used.
+**`$ext` (`TavernReferences.kt`).** Resolves through source roots and installed packages, then the folders that pytest adds to `sys.path` for each `conftest.py`. `TAVERN_INCLUDE` does not affect Python imports, so it is not used. VS Code (`externalFunction.ts`) searches the text of the modules instead: in each folder from the test up to the workspace folder, which includes the `conftest.py` ones, then in the interpreter's `sys.path`.
 
-**Starlark (`StarlarkAnnotator.kt`).** Runs `python -m tavern.check_starlark` with the project's interpreter. That command lives in the Tavern repo, and `StarlarkProblem` must match its JSON output. The tests use a fake interpreter, so they do not notice if the format changes.
+**Starlark (`StarlarkAnnotator.kt`, `scripts.ts`).** Runs `python -m tavern.check_starlark` with the project's interpreter. That command lives in the Tavern repo, and `StarlarkProblem` and `Problem` must match its JSON output. The tests use a fake interpreter, so they do not notice if the format changes.
 
 **Starlark colours (`StarlarkInjection.kt`).** Injects Python into the scripts for its colours only. Python's own errors are hidden, because it does not know `load` or format variables such as `{name!r}`. A quoted script with escapes, or a folded one, stays plain: PyCharm reads Python strings as they are in the file and logs an internal error for `\"a\"`.
 

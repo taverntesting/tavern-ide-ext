@@ -46,6 +46,17 @@
       }
     },
     {
+      "match": "(?:^\\s*(?:(-)\\s+)?|(?<=[{,])\\s*)(function)\\s*(:)\\s+[\"']?([A-Za-z_][\\w.]*)(:)([A-Za-z_]\\w*)[\"']?(?=\\s*(?:$|[,}]|\\s#))",
+      "captures": {
+        "1": { "name": "punctuation.definition.block.sequence.item.yaml" },
+        "2": { "name": "entity.name.tag.yaml" },
+        "3": { "name": "punctuation.separator.key-value.mapping.yaml" },
+        "4": { "name": "entity.name.type.module.tavern" },
+        "5": { "name": "punctuation.separator.tavern" },
+        "6": { "name": "entity.name.function.tavern" }
+      }
+    },
+    {
       "name": "constant.character.format.placeholder.tavern",
       "match": "(?<!\\{)\\{[A-Za-z_][\\w.\\[\\]-]*(?:![rsa])?(?::[^{}]*)?\\}(?!\\})"
     }

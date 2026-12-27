@@ -99,6 +99,32 @@ stages:
   assert.deepEqual(await problems(text), []);
 });
 
+test("accepts aliases to an earlier document", async () => {
+  const text = `
+test_name: First
+paho-mqtt: &mqtt_spec
+  client: {transport: tcp}
+stages:
+  - &login
+    name: Log in
+    request: &login_request
+      url: "{host}/login"
+---
+test_name: Second
+paho-mqtt: *mqtt_spec
+stages:
+  - *login
+  - name: Again
+    request: *login_request
+`;
+  // No setting turns off the "Unresolved alias" and "Unused anchor" hints, which have a severity of 3
+  const found = await service.doValidation(document(text), false);
+  assert.deepEqual(
+    found.filter((problem) => problem.severity !== 3),
+    [],
+  );
+});
+
 test("reports only the mistake", async () => {
   for (const value of ["abc", "foo.bar", "1.2.3", "."]) {
     assert.deepEqual(await problems(stage(`status_code: ${value}`)), [value]);

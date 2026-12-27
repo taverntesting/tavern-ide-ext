@@ -81,7 +81,7 @@ for (const [name, text] of Object.entries({
   "a plain script": "stages:\n  - if: SCRIPT > 2  # NOTE\n",
   "a block": "stages:\n  - name: x\n    if: |  # NOTE\n      SCRIPT > 2\n",
   "a block after a dash": "stages:\n  - if: |  # NOTE\n      SCRIPT > 2\n",
-  "control_flow": "control_flow: |  # NOTE\n  SCRIPT()\n",
+  control_flow: "control_flow: |  # NOTE\n  SCRIPT()\n",
 })) {
   test(`allows a comment after ${name}`, () => {
     assert.match(scopesOf(text, "SCRIPT"), /meta\.embedded.*python/);
@@ -101,6 +101,23 @@ test("ends the stages at the next document", () => {
 test("colours format variables but not escaped braces", () => {
   assert.match(scopesOf(TEST, "{host}"), /placeholder/);
   assert.doesNotMatch(scopesOf(TEST, "escaped"), /placeholder/);
+});
+
+for (const value of ["MODULE.utils:NAME", '"MODULE.utils:NAME"  # note', "MODULE:NAME"]) {
+  test(`colours the function ${value}`, () => {
+    for (const text of [`$ext:\n        function: ${value}`, `x:\n      - function: ${value}`]) {
+      const stages = `stages:\n  - name: x\n    ${text}\n`;
+      assert.match(scopesOf(stages, "function"), /entity\.name\.tag/);
+      assert.match(scopesOf(stages, "MODULE"), /entity\.name\.type\.module/);
+      assert.match(scopesOf(stages, "NAME"), /entity\.name\.function/);
+    }
+  });
+}
+
+test("colours a function in a flow mapping", () => {
+  const stages = "stages:\n  - save: {$ext: {function: MODULE:NAME}}\n";
+  assert.match(scopesOf(stages, "MODULE"), /entity\.name\.type\.module/);
+  assert.match(scopesOf(stages, "NAME"), /entity\.name\.function/);
 });
 
 test("leaves other YAML files alone", () => {
