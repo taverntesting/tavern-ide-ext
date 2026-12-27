@@ -17,6 +17,14 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v2.6.12
+    hooks:
+      - id: biome-check
+        files: ^vscode/
+        # Otherwise prek can pick any Node it has cached, however old
+        language_version: 26.15.1
+        additional_dependencies: ['@biomejs/biome@2.6.12']
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
     hooks:

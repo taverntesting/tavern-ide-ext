@@ -24,6 +24,10 @@ VS Code does not update an extension installed this way either.
 
 If you set `yaml.customTags` yourself, your list replaces the one from this extension, and tags such as `!anyint` show as errors. Add the Tavern tags you use to your list.
 
+After you add the first Tavern file to a project, run **Developer: Reload Window**. Until then, **Go to Definition** and the Starlark checks do not work, because the extension only starts in projects that have Tavern files.
+
+The YAML extension shows the hints "Unresolved alias" and "Unused anchor" when a test uses an anchor from an earlier document in the same file. Tavern supports this, so ignore the hints, and do not use the quick fix that deletes the anchor.
+
 ## Verify a download
 
 Releases after 0.2.0 are signed. To check that a file was built by GitHub Actions in this repository, use the [GitHub CLI](https://cli.github.com):
@@ -40,7 +44,7 @@ The plugins bundle Tavern's schemas, currently from Tavern 4.0.3. They do not re
 
 ## Check Starlark scripts
 
-The PyCharm plugin checks `control_flow`, `if`, `retry_until` and `fail_if` scripts with the Tavern installed in the project's interpreter. It shows nothing unless all of these are true:
+Both plugins check `control_flow`, `if`, `retry_until` and `fail_if` scripts with the Tavern installed in the project's interpreter. They show nothing unless all of these are true:
 
 - That Tavern has the `tavern.check_starlark` command, added in [taverntesting/tavern#1192](https://github.com/taverntesting/tavern/pull/1192).
 - It is installed with the `scriptable` extra: `pip install 'tavern[scriptable]'`.

@@ -20,8 +20,14 @@ private const val STAGE_OR_REF = """
  * Merges schemas the way Tavern's `schema/files.py` does, then adapts the result to how Tavern validates.
  *
  * [taggedValue] matches how the editor shows a value such as `!anyint` or `!include x.yaml` to the schema.
+ * [taggedMapping] does the same where a mapping is expected.
  */
-internal fun buildTavernSchema(core: String, backends: List<String>, taggedValue: String = "^!"): String {
+internal fun buildTavernSchema(
+  core: String,
+  backends: List<String>,
+  taggedValue: String = "^!",
+  taggedMapping: String = taggedValue,
+): String {
   val merged = JsonParser.parseString(core).asJsonObject
   for (backend in backends.map { JsonParser.parseString(it).asJsonObject }) {
     for (section in listOf("properties", "definitions")) {
@@ -31,7 +37,7 @@ internal fun buildTavernSchema(core: String, backends: List<String>, taggedValue
   for (key in listOf("stages", "finally")) {
     merged.getAsJsonObject("properties").getAsJsonObject(key)?.add("items", JsonParser.parseString(STAGE_OR_REF))
   }
-  matchTavernValidation(merged, taggedValue)
+  matchTavernValidation(merged, taggedValue, taggedMapping)
 
   // Backends without a module here must not be reported as errors
   merged.allowKeys("^(paho-mqtt|grpc|gql)$")
@@ -56,8 +62,8 @@ private fun JsonObject.allowKeys(pattern: String) {
 }
 
 /** Mirrors the custom validator in Tavern's `schema/jsonschema.py`. */
-private fun matchTavernValidation(node: JsonElement, taggedValue: String) {
-  if (node is JsonArray) node.forEach { matchTavernValidation(it, taggedValue) }
+private fun matchTavernValidation(node: JsonElement, taggedValue: String, taggedMapping: String) {
+  if (node is JsonArray) node.forEach { matchTavernValidation(it, taggedValue, taggedMapping) }
   if (node !is JsonObject) return
 
   // Tavern accepts a value that matches more than one branch
@@ -78,8 +84,8 @@ private fun matchTavernValidation(node: JsonElement, taggedValue: String) {
         if (type == "object") add("null")
       },
     )
-    node.addProperty("pattern", taggedValue)
+    node.addProperty("pattern", if (type == "object") taggedMapping else taggedValue)
   }
 
-  node.entrySet().forEach { matchTavernValidation(it.value, taggedValue) }
+  node.entrySet().forEach { matchTavernValidation(it.value, taggedValue, taggedMapping) }
 }

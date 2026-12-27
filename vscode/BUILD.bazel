@@ -2,6 +2,8 @@ load("@aspect_rules_js//js:defs.bzl", "js_test")
 load("@bazel_skylib//rules:copy_file.bzl", "copy_file")
 load("@npm//:defs.bzl", "npm_link_all_packages")
 load("@npm//vscode:@vscode/vsce/package_json.bzl", vsce = "bin")
+load("@npm//vscode:esbuild/package_json.bzl", esbuild = "bin")
+load("@npm//vscode:typescript/package_json.bzl", typescript = "bin")
 
 npm_link_all_packages(name = "node_modules")
 
@@ -38,11 +40,57 @@ _EXTENSION_FILES = [
     ":schema",
 ] + glob(["syntaxes/*.json"])
 
+_SOURCES = glob(["src/*.ts"])
+
+esbuild.esbuild(
+    name = "extension",
+    srcs = _SOURCES + [
+        "package.json",
+        ":node_modules/yaml",
+    ],
+    outs = ["dist/extension.cjs"],
+    args = [
+        "src/extension.ts",
+        "--bundle",
+        "--external:vscode",
+        "--format=cjs",
+        "--outfile=dist/extension.cjs",
+        "--platform=node",
+        "--target=node20",
+    ],
+    chdir = package_name(),
+)
+
+# The bundle contains this package, and its licence requires a copy of the notice
+genrule(
+    name = "yaml_license",
+    srcs = [":node_modules/yaml/dir"],
+    outs = ["dist/yaml.LICENSE.txt"],
+    cmd = "cp $(execpath :node_modules/yaml/dir)/LICENSE $@",
+)
+
+typescript.tsc_test(
+    name = "types_test",
+    size = "small",
+    args = [
+        "--project",
+        "tsconfig.json",
+    ],
+    chdir = package_name(),
+    data = _SOURCES + [
+        "package.json",
+        "tsconfig.json",
+        ":node_modules",
+    ],
+)
+
 vsce.vsce(
     name = "tavern_vsix",
     srcs = _EXTENSION_FILES + [
+        ":extension",
         ":license",
         ":readme",
+        ":yaml_license",
     ],
     outs = ["tavern.vsix"],
     args = [
@@ -61,11 +109,17 @@ vsce.vsce(
     js_test(
         name = name + "_test",
         size = "small",
-        data = _EXTENSION_FILES + [":node_modules"],
+        data = _EXTENSION_FILES + _SOURCES + [
+            ":extension",
+            ":node_modules",
+        ],
         entry_point = "test/%s.test.js" % name,
     )
     for name in [
+        "extension",
+        "externalFunction",
         "grammar",
         "schema",
+        "scripts",
     ]
 ]
