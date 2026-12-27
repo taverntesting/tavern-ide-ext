@@ -25,8 +25,13 @@ While the version is `0.x`, a minor release may also contain breaking changes.
 ## Release
 
 ```shell
-gh release create 0.1.0 --target main --generate-notes
+git fetch origin
+git tag -s 0.1.0 -m 0.1.0 origin/main
+git push origin 0.1.0
+gh release create 0.1.0 --verify-tag --generate-notes
 ```
+
+Push the tag first. If it does not exist, `gh release create` makes an unsigned one, and `--verify-tag` makes it fail instead.
 
 The `release` workflow then runs the tests, builds the plugins and attaches `tavern.zip` and `tavern.vsix` to the release.
 
@@ -36,5 +41,5 @@ Download both files from the release, [verify them](README.md#verify-a-download)
 
 ## If something goes wrong
 
-- **The workflow failed**: the release has no files. Rerun the workflow if the cause was temporary. Otherwise delete the release and its tag with `gh release delete 0.1.0 --cleanup-tag`, fix the problem and release again.
+- **The workflow failed**: the release has no files. Rerun the workflow if the cause was temporary. Otherwise delete the release and its tag with `gh release delete 0.1.0 --cleanup-tag` and `git tag -d 0.1.0`, fix the problem and release again.
 - **A plugin is broken**: mark the release as a pre-release, so that the previous one is shown as the latest. Then fix it and release a new patch version. Never replace the files of a published version.
